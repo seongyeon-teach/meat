@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고담꽃대패 치즈 토핑 미션</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            background: radial-gradient(circle, #fff9f2 0%, #ffe3cc 100%);
+            touch-action: manipulation;
+        }
+
+        /* 지글지글 불판 효과 */
+        .grill-plate {
+            background: radial-gradient(circle, #3e2723 30%, #1e110f 100%);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 25px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 석쇠 줄무늬 데코 */
+        .grill-lines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent 49%, rgba(255,255,255,0.05) 50%, transparent 51%);
+            background-size: 30px 100%;
+            pointer-events: none;
+        }
+
+        /* 고기 흔들림/지글지글 애니메이션 */
+        @keyframes sizzle {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(1px, -1px) scale(1.02); }
+            100% { transform: translate(-1px, 1px) scale(1); }
+        }
+
+        .sizzling {
+            animation: sizzle 0.15s infinite alternate;
+        }
+
+        /* 타버리기 직전 깜빡임 효과 */
+        @keyframes warning-blink {
+            0%, 100% { filter: drop-shadow(0 0 2px rgba(231, 76, 60, 0.8)); }
+            50% { filter: drop-shadow(0 0 10px rgba(231, 76, 60, 1)); }
+        }
+        .warning-state {
+            animation: warning-blink 0.4s infinite;
+        }
+
+        /* 찌익- 떠오르는 플로팅 텍스트 */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-50px) scale(1.2); opacity: 0; }
+        }
+        .float-text {
+            position: absolute;
+            animation: floatUp 0.8s ease-out forwards;
+            pointer-events: none;
+            z-index: 30;
+            font-weight: 800;
+        }
+
+        /* 틀렸을 때의 흔들림(Shake) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-effect {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* 연기 파티클 효과 */
+        @keyframes riseSmoke {
+            0% { transform: translateY(10px) scale(0.5); opacity: 0; }
+            50% { opacity: 0.25; }
+            100% { transform: translateY(-40px) scale(1.5); opacity: 0; }
+        }
+        .smoke {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: riseSmoke 1.5s ease-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-4 border-[#d35400] overflow-hidden flex flex-col relative">
+    
+    <!-- 최상단 타이틀 바 -->
+    <div class="bg-gradient-to-r from-[#e67e22] to-[#d35400] p-5 text-white text-center relative">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight flex justify-center items-center gap-2 drop-shadow-md">
+            <span>🍖</span> 지글지글 꽃대패 치즈 미션 <span>🧀</span>
+        </h1>
+        <p class="text-xs md:text-sm mt-1 text-orange-100 opacity-90 font-medium">
+            동구 마을의 맛있는 대패 삼겹살을 완벽하게 구워보세요!
+        </p>
+    </div>
+
+    <!-- 진행 상황판 및 가이드 -->
+    <div class="p-4 bg-[#fffaf0] border-b border-orange-100 text-center">
+        <div class="flex justify-around items-center mb-2">
+            <div class="flex flex-col items-center bg-white px-4 py-2 rounded-xl shadow-sm border border-orange-200">
+                <span class="text-xs text-amber-800 font-bold">목표 치즈 토핑</span>
+                <span class="text-lg font-extrabold text-[#d35400]" id="cheese-tracker">0 / 3 개</span>
+            </div>
+            <div class="flex flex-col items-center bg-white px-4 py-2 rounded-xl shadow-sm border border-orange-200">
+                <span class="text-xs text-amber-800 font-bold">구운 고기 현황</span>
+                <span class="text-lg font-extrabold text-green-600" id="remain-tracker">남은 생고기: 10개</span>
+            </div>
+        </div>
+        
+        <!-- 미션 규칙 가이드 -->
+        <div class="text-xs text-amber-900 bg-amber-50 rounded-lg p-2.5 border border-amber-200/50 flex flex-col gap-1 leading-relaxed text-left mx-1">
+            <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-red-400"></span>
+                <span>고기가 지글지글 <strong>갈색</strong>으로 변했을 때 얼른 터치해서 치즈를 올리세요!</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-yellow-400"></span>
+                <span>너무 오래 구우면 <strong>새까맣게 타버려서(탄 고기)</strong> 실패할 수 있으니 조심하세요!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 석쇠 불판 영역 -->
+    <div class="p-4 bg-[#fbe9e7] flex-1 flex flex-col items-center">
+        <div class="grill-plate w-full h-[320px] rounded-2xl border-8 border-[#3e2723]" id="grill-pan">
+            <!-- 석쇠 쇠창살 느낌 데코 -->
+            <div class="grill-lines"></div>
+            
+            <!-- 연기 효과를 고기 아래 배경에 적절히 뿌려주기 위한 연기 컨테이너 -->
+            <div id="smoke-container" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- 고기들이 생성되는 영역 -->
+            <div id="meat-layer" class="absolute inset-0"></div>
+        </div>
+    </div>
+
+    <!-- 하단 상태 표시줄 및 재시작 -->
+    <div class="px-5 py-4 bg-[#fff3e0] border-t border-orange-200 flex justify-between items-center">
+        <span class="text-xs font-bold text-orange-800 flex items-center gap-1">
+            <span class="animate-ping inline-block w-2 h-2 rounded-full bg-green-500"></span> 불판 가열 완료! 지글지글...
+        </span>
+        <button onclick="restartGame()" class="px-4 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-extrabold transition-all shadow-md active:scale-95">
+            🔄 판 새로 갈기 (재시작)
+        </button>
+    </div>
+
+    <!-- 미션 성공 모달 (성공 화면) -->
+    <div class="absolute inset-0 bg-white/95 z-50 flex-col justify-center items-center p-6 text-center transition-all duration-500 hidden opacity-0" id="success-screen">
+        <div class="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-4 border-4 border-yellow-400 animate-bounce">
+            <span class="text-5xl">🧀</span>
+        </div>
+        
+        <h2 class="text-3xl font-black text-[#d35400] mb-2">🎉 완벽한 대패 장인 등극! 🎉</h2>
+        <p class="text-lg font-bold text-amber-900 mb-4">입안에서 사르르 녹아내리는 최고의 맛!</p>
+        
+        <div class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-5 mb-6 max-w-sm w-full shadow-inner">
+            <p class="text-sm text-amber-800 mb-2 font-medium">맛있는 동구 마을의 보물 조각 암호는 바로...</p>
+            <div class="text-5xl font-extrabold text-red-600 tracking-widest drop-shadow bg-yellow-200/60 inline-block px-10 py-3 rounded-2xl border-2 border-red-400 animate-pulse">
+                구
+            </div>
+        </div>
+
+        <button onclick="restartGame()" class="w-full max-w-xs py-3.5 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white text-lg font-extrabold rounded-xl shadow-lg transform transition-all active:scale-95">
+            한 판 더 굽기! (다시 시작)
+        </button>
+    </div>
+
+    <!-- 게임 오버 모달 (모두 태우거나 실패했을 때) -->
+    <div class="absolute inset-0 bg-black/90 z-50 flex-col justify-center items-center p-6 text-center transition-all duration-500 hidden opacity-0" id="fail-screen">
+        <div class="w-24 h-24 bg-zinc-800 rounded-full flex items-center justify-center mb-4 border-4 border-zinc-600">
+            <span class="text-5xl">💀</span>
+        </div>
+        
+        <h2 class="text-3xl font-black text-red-500 mb-2">🔥 고기가 모두 타버렸어요! 🔥</h2>
+        <p class="text-md text-zinc-300 mb-6">치즈를 얹을 고기가 부족합니다.<br>익는 타이밍(갈색)을 잘 맞춰 빠르게 눌러주세요!</p>
+
+        <button onclick="restartGame()" class="w-full max-w-xs py-3.5 bg-zinc-700 hover:bg-zinc-600 text-white text-lg font-extrabold rounded-xl shadow-lg transform transition-all active:scale-95">
+            깨끗한 불판으로 도전!
+        </button>
+    </div>
+</div>
+
+<script>
+    let cheeseCount = 0;
+    const targetCheese = 3;
+    const totalMeatCount = 10;
+    
+    // 고기들이 존재할 수 있는 그리드 기반 좌표 설정 (겹침 방지)
+    // 2행 5열 그리드로 총 10개의 고기가 제각기 위치하도록 함
+    const rows = 2;
+    const cols = 5;
+    
+    const meatLayer = document.getElementById('meat-layer');
+    const smokeContainer = document.getElementById('smoke-container');
+    const cheeseTracker = document.getElementById('cheese-tracker');
+    const remainTracker = document.getElementById('remain-tracker');
+    const successScreen = document.getElementById('success-screen');
+    const failScreen = document.getElementById('fail-screen');
+    
+    let gameActive = true;
+    let meatStates = []; // 각 고기의 상태를 관리할 배열
+
+    // SVG 소스 정의 (고품질 일러스트화)
+    const svgs = {
+        // 1. 생고기 (말려있는 연분홍 대패삼겹살)
+        raw: `
+            <svg viewBox="0 0 100 60" class="w-full h-full transition-all duration-300">
+                <g filter="drop-shadow(0px 3px 2px rgba(0,0,0,0.4))">
+                    <!-- 대패 기본형 둥근 몸통 -->
+                    <rect x="10" y="15" width="80" height="30" rx="15" fill="#ffa4a2" stroke="#e57373" stroke-width="2"/>
+                    <!-- 삽겹살 마블링 지방 레이어 줄무늬 -->
+                    <rect x="10" y="22" width="80" height="6" fill="#ffebee" />
+                    <rect x="10" y="34" width="80" height="5" fill="#ffebee" />
+                    <!-- 고기 질감 하이라이트 -->
+                    <path d="M 20 18 Q 50 21 80 18" stroke="#ff8a80" stroke-width="2" fill="none"/>
+                    <path d="M 15 28 Q 50 31 85 28" stroke="#ff8a80" stroke-width="1.5" fill="none"/>
+                    <!-- 돌돌 말린 입체 구조 표현 (회오리 느낌 사이드) -->
+                    <ellipse cx="15" cy="30" rx="6" ry="14" fill="#ef9a9a" stroke="#e57373" stroke-width="1.5"/>
+                    <ellipse cx="15" cy="30" rx="3" ry="8" fill="#ffebee"/>
+                </g>
+            </svg>
+        `,
+        // 2. 익은 고기 (노릇노릇하고 윤기 흐르는 갈색 삼겹살)
+        cooked: `
+            <svg viewBox="0 0 100 60" class="w-full h-full sizzling">
+                <g filter="drop-shadow(0px 4px 4px rgba(0,0,0,0.5))">
+                    <!-- 잘 구워진 브라운 몸체 -->
+                    <rect x="10" y="15" width="80" height="30" rx="12" fill="#8d6e63" stroke="#5d4037" stroke-width="2.5"/>
+                    <!-- 구워진 마블링 부위 (구운 지방층 색) -->
+                    <rect x="10" y="21" width="80" height="6" fill="#d7ccc8" opacity="0.85" />
+                    <rect x="10" y="33" width="80" height="5" fill="#d7ccc8" opacity="0.85" />
+                    <!-- 지글지글 구워진 갈색 크러스트 줄무늬 -->
+                    <path d="M 20 20 L 25 40" stroke="#4e342e" stroke-width="3" opacity="0.7"/>
+                    <path d="M 45 18 L 50 42" stroke="#4e342e" stroke-width="3" opacity="0.7"/>
+                    <path d="M 70 20 L 75 40" stroke="#4e342e" stroke-width="3" opacity="0.7"/>
+                    <!-- 윤기 흐르는 육즙 표현 하이라이트 -->
+                    <ellipse cx="35" cy="24" rx="4" ry="2" fill="#fff" opacity="0.6"/>
+                    <ellipse cx="65" cy="35" rx="5" ry="1.5" fill="#fff" opacity="0.5"/>
+                </g>
+            </svg>
+        `,
+        // 3. 치즈 토핑 (노란 모짜렐라 치즈가 녹아 흘러내림)
+        cheesed: `
+            <svg viewBox="0 0 100 60" class="w-full h-full">
+                <g filter="drop-shadow(0px 4px 4px rgba(0,0,0,0.4))">
+                    <!-- 기본 구운 고기 배경 -->
+                    <rect x="10" y="15" width="80" height="30" rx="12" fill="#7d5648" stroke="#4e342e" stroke-width="2"/>
+                    <rect x="10" y="22" width="80" height="5" fill="#bcaaa4" opacity="0.7" />
+                    
+                    <!-- 치즈 흘러내리는 덩어리 -->
+                    <path d="M 12 18 Q 30 10 88 18 Q 90 32 80 32 Q 72 43 65 30 Q 55 45 42 32 Q 32 40 25 32 Q 15 38 12 25 Z" 
+                          fill="#ffeb3b" stroke="#f57f17" stroke-width="2"/>
+                    <!-- 치즈 무늬 및 하이라이트 (더욱 입체적으로) -->
+                    <path d="M 20 20 Q 40 16 80 20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+                    <!-- 치즈 구멍 혹은 파슬리 데코 가루 -->
+                    <circle cx="35" cy="28" r="2" fill="#f57f17" opacity="0.6"/>
+                    <circle cx="58" cy="22" r="1.5" fill="#f57f17" opacity="0.6"/>
+                    <circle cx="75" cy="27" r="2.5" fill="#f57f17" opacity="0.6"/>
+                    <!-- 미니 하트 파슬리 -->
+                    <path d="M 50 18 Q 51 16 52 18 T 50 20" fill="#2e7d32"/>
+                </g>
+            </svg>
+        `,
+        // 4. 탄 고기 (새까맣고 타버려 연기가 피어오를 듯한 상태)
+        burnt: `
+            <svg viewBox="0 0 100 60" class="w-full h-full">
+                <g filter="drop-shadow(0px 2px 3px rgba(0,0,0,0.7))">
+                    <!-- 완전히 전소된 검정/차콜 고기 바디 -->
+                    <rect x="10" y="15" width="80" height="30" rx="10" fill="#2d2d2d" stroke="#121212" stroke-width="3"/>
+                    <!-- 갈라진 회색 재 느낌의 결 -->
+                    <path d="M 15 25 L 85 25" stroke="#424242" stroke-width="2" stroke-dasharray="4 2"/>
+                    <path d="M 15 35 L 85 35" stroke="#424242" stroke-width="2" stroke-dasharray="5 3"/>
+                    <path d="M 30 18 L 35 42" stroke="#121212" stroke-width="2"/>
+                    <path d="M 60 18 L 65 42" stroke="#121212" stroke-width="2"/>
+                </g>
+            </svg>
+        `
+    };
+
+    // 연기 효과 자동 생성
+    function startSmokeGenerator() {
+        setInterval(() => {
+            if (!gameActive) return;
+            const smoke = document.createElement('div');
+            smoke.className = 'smoke';
+            // 랜덤 사이즈
+            const size = Math.random() * 25 + 15;
+            smoke.style.width = size + 'px';
+            smoke.style.height = size + 'px';
+            // 랜덤 위치
+            smoke.style.left = (Math.random() * 90) + '%';
+            smoke.style.bottom = '10px';
+            smokeContainer.appendChild(smoke);
+            
+            // 1.5초 후 소멸
+            setTimeout(() => {
+                smoke.remove();
+            }, 1500);
+        }, 300);
+    }
+
+    // 플로팅 메시지 텍스트 띄우기
+    function spawnFloatingText(text, x, y, colorClass = "text-yellow-400") {
+        const floatDiv = document.createElement('div');
+        floatDiv.className = `float-text ${colorClass} text-xl md:text-2xl drop-shadow-[0_2px_3px_rgba(0,0,0,1)] font-black`;
+        floatDiv.innerText = text;
+        floatDiv.style.left = `${x}px`;
+        floatDiv.style.top = `${y - 20}px`;
+        meatLayer.appendChild(floatDiv);
+
+        setTimeout(() => {
+            floatDiv.remove();
+        }, 800);
+    }
+
+    // 불판 흔들림 효과 유도 (에러 피드백)
+    function triggerGrillShake() {
+        const grill = document.getElementById('grill-pan');
+        grill.classList.add('shake-effect');
+        setTimeout(() => {
+            grill.classList.remove('shake-effect');
+        }, 400);
+    }
+
+    // 고기 생성 및 초기 배치 (그리드로 중복 배치 해결)
+    function createMeats() {
+        meatLayer.innerHTML = '';
+        meatStates = [];
+        
+        const panWidth = grillPanWidth();
+        const panHeight = grillPanHeight();
+        
+        const cellWidth = panWidth / cols;
+        const cellHeight = panHeight / rows;
+
+        let index = 0;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const meatId = index++;
+                
+                const meatElement = document.createElement('div');
+                meatElement.className = 'absolute cursor-pointer transition-transform active:scale-95 select-none touch-none';
+                meatElement.style.width = '75px';
+                meatElement.style.height = '48px';
+                
+                // 그리드 구역 내에서의 미세한 랜덤 오프셋 부여 (더 자연스럽게 배치)
+                const randomXOffset = (Math.random() * (cellWidth - 85)) + 5;
+                const randomYOffset = (Math.random() * (cellHeight - 55)) + 5;
+                
+                const finalX = (c * cellWidth) + randomXOffset;
+                const finalY = (r * cellHeight) + randomYOffset;
+                
+                meatElement.style.left = `${finalX}px`;
+                meatElement.style.top = `${finalY}px`;
+                
+                // 초기 상태는 '생고기'
+                meatElement.innerHTML = svgs.raw;
+                meatLayer.appendChild(meatElement);
+
+                // 고기 상태 데이터 생성
+                const stateData = {
+                    id: meatId,
+                    element: meatElement,
+                    status: 'raw', // raw, cooked, cheesed, burnt
+                    timers: []
+                };
+                meatStates.push(stateData);
+
+                // 개별 고기 클릭/터치 이벤트 핸들러
+                meatElement.addEventListener('pointerdown', (e) => {
+                    handleMeatClick(stateData, e);
+                });
+
+                // 각각의 고기가 익어갈 최적의 타이밍 조절 (1.5초 ~ 5초 사이)
+                const cookDelay = Math.random() * 3500 + 1500;
+                
+                // 1단계: 생고기 -> 익음 상태 전환 타이머
+                const cookTimer = setTimeout(() => {
+                    transitionToCooked(stateData);
+                }, cookDelay);
+                
+                stateData.timers.push(cookTimer);
+            }
+        }
+        updateStatus();
+    }
+
+    // 생고기가 맛있게 익은 상태로 전이
+    function transitionToCooked(meat) {
+        if (!gameActive || meat.status !== 'raw') return;
+        
+        meat.status = 'cooked';
+        meat.element.innerHTML = svgs.cooked;
+        
+        // 지글지글 굽는 연출을 위해 연기 파편 한 번 터트려 주기
+        spawnMiniSmokeBurst(meat.element);
+
+        // 2단계: 방치 시 탄 고기(Burnt)로 전이 타이머 (3초 동안 뒤집거나 치즈를 올리지 않으면 타버림!)
+        // 타기 전 1초 전부터 경고를 주기 위해 타이머 분할
+        const warningTimer = setTimeout(() => {
+            if (gameActive && meat.status === 'cooked') {
+                meat.element.classList.add('warning-state');
+            }
+        }, 1800);
+
+        const burnTimer = setTimeout(() => {
+            transitionToBurnt(meat);
+        }, 3000);
+
+        meat.timers.push(warningTimer, burnTimer);
+    }
+
+    // 너무 오래 방치되어 까맣게 탄 고기로 전이
+    function transitionToBurnt(meat) {
+        if (!gameActive || meat.status !== 'cooked') return;
+        
+        meat.status = 'burnt';
+        meat.element.classList.remove('warning-state');
+        meat.element.innerHTML = svgs.burnt;
+        
+        // 검은 연기 폭발 효과 연출
+        spawnMiniBurntBurst(meat.element);
+        
+        updateStatus();
+        checkGameOverCondition();
+    }
+
+    // 터치/클릭 이벤트 처리 핵심 로직
+    function handleMeatClick(meat, event) {
+        if (!gameActive) return;
+
+        const rect = meat.element.getBoundingClientRect();
+        const containerRect = meatLayer.getBoundingClientRect();
+        // 플로팅 텍스트가 마우스 좌표 근처에 뜨도록 조절
+        const clickX = rect.left - containerRect.left + (rect.width / 2);
+        const clickY = rect.top - containerRect.top;
+
+        if (meat.status === 'raw') {
+            // 생고기 클릭 시 에러 알림
+            spawnFloatingText("아직 생고기에요! 🥩", clickX, clickY, "text-red-400 text-sm");
+            triggerGrillShake();
+        } 
+        else if (meat.status === 'burnt') {
+            // 탄 고기 클릭 시 에러 알림
+            spawnFloatingText("앗! 다 타버렸어요... 💀", clickX, clickY, "text-zinc-400 text-sm");
+            triggerGrillShake();
+        } 
+        else if (meat.status === 'cooked') {
+            // 맛깔나게 성공했을 때 -> 치즈 토핑 올림!
+            meat.status = 'cheesed';
+            meat.element.classList.remove('warning-state');
+            
+            // 모든 등록되어 있던 숙성/타버림 타이머 제거
+            meat.timers.forEach(clearTimeout);
+            meat.timers = [];
+
+            meat.element.innerHTML = svgs.cheesed;
+            
+            // 치즈 점수 업그레이드
+            cheeseCount++;
+            spawnFloatingText(`+1 🧀 치즈 안착!`, clickX, clickY, "text-yellow-400 font-extrabold");
+
+            updateStatus();
+
+            // 목표 도달 체크
+            if (cheeseCount >= targetCheese) {
+                triggerSuccess();
+            }
+        }
+    }
+
+    // 연기가 짧게 터져나가는 효과
+    function spawnMiniSmokeBurst(element) {
+        const left = parseFloat(element.style.left) + 25;
+        const top = parseFloat(element.style.top) + 10;
+        for (let i = 0; i < 4; i++) {
+            const burst = document.createElement('div');
+            burst.className = 'smoke';
+            burst.style.width = '15px';
+            burst.style.height = '15px';
+            burst.style.left = `${left + (Math.random() * 30 - 15)}px`;
+            burst.style.top = `${top + (Math.random() * 20 - 10)}px`;
+            meatLayer.appendChild(burst);
+            setTimeout(() => burst.remove(), 1000);
+        }
+    }
+
+    // 고기가 타면서 어두운 그을음 터지는 이펙트
+    function spawnMiniBurntBurst(element) {
+        const left = parseFloat(element.style.left) + 25;
+        const top = parseFloat(element.style.top) + 10;
+        for (let i = 0; i < 3; i++) {
+            const cinder = document.createElement('div');
+            cinder.className = 'absolute bg-zinc-700 rounded-full opacity-60 pointer-events-none transition-all duration-700';
+            cinder.style.width = '8px';
+            cinder.style.height = '8px';
+            cinder.style.left = `${left + 15}px`;
+            cinder.style.top = `${top + 10}px`;
+            meatLayer.appendChild(cinder);
+
+            // 퍼져나가는 연출
+            const targetX = (Math.random() * 40 - 20);
+            const targetY = -(Math.random() * 30 + 10);
+            
+            setTimeout(() => {
+                cinder.style.transform = `translate(${targetX}px, ${targetY}px) scale(1.5)`;
+                cinder.style.opacity = '0';
+            }, 50);
+
+            setTimeout(() => cinder.remove(), 800);
+        }
+    }
+
+    // 현재 구운 현황 갱신 및 표시
+    function updateStatus() {
+        cheeseTracker.innerText = `${cheeseCount} / ${targetCheese} 개`;
+        
+        const rawCount = meatStates.filter(m => m.status === 'raw').length;
+        const cookedCount = meatStates.filter(m => m.status === 'cooked').length;
+        const burntCount = meatStates.filter(m => m.status === 'burnt').length;
+
+        remainTracker.innerText = `남은 생고기: ${rawCount}개 (탄 고기: ${burntCount})`;
+    }
+
+    // 남은 생고기 또는 익은 고기조차 없어서 3개를 구울 수 없을 때 패배 처리
+    function checkGameOverCondition() {
+        const usableMeats = meatStates.filter(m => m.status === 'raw' || m.status === 'cooked' || m.status === 'cheesed').length;
+        
+        if (usableMeats < targetCheese && cheeseCount < targetCheese) {
+            triggerFail();
+        }
+    }
+
+    // 미션 대성공 트리거
+    function triggerSuccess() {
+        gameActive = false;
+        clearAllTimers();
+        
+        setTimeout(() => {
+            successScreen.style.display = 'flex';
+            // 스르륵 떠오르는 효과
+            setTimeout(() => {
+                successScreen.style.opacity = '1';
+            }, 50);
+        }, 500);
+    }
+
+    // 실패 트리거 (고기가 타서 치즈 3개를 완성할 수 없음)
+    function triggerFail() {
+        gameActive = false;
+        clearAllTimers();
+
+        setTimeout(() => {
+            failScreen.style.display = 'flex';
+            setTimeout(() => {
+                failScreen.style.opacity = '1';
+            }, 50);
+        }, 500);
+    }
+
+    // 모든 예약된 타이머 정리
+    function clearAllTimers() {
+        meatStates.forEach(meat => {
+            meat.timers.forEach(clearTimeout);
+            meat.timers = [];
+        });
+    }
+
+    // 게임 재시작 기능
+    function restartGame() {
+        // 모든 상태 클리어
+        clearAllTimers();
+        cheeseCount = 0;
+        gameActive = true;
+        
+        // 스크린 숨기기
+        successScreen.style.opacity = '0';
+        failScreen.style.opacity = '0';
+        setTimeout(() => {
+            successScreen.style.display = 'none';
+            failScreen.style.display = 'none';
+        }, 300);
+
+        // 불판 및 고기 재생성
+        createMeats();
+    }
+
+    // 반응형 크기 추적용 헬퍼 함수들
+    function grillPanWidth() {
+        return document.getElementById('grill-pan').clientWidth;
+    }
+    function grillPanHeight() {
+        return document.getElementById('grill-pan').clientHeight;
+    }
+
+    // 화면 크기 바뀔 때 고기 상대적 정렬 리셋 대응 (간헐적 모바일 뷰 전환 처리)
+    window.addEventListener('resize', () => {
+        // 게임 도중 화면 리사이즈 시 배치 흐트러짐을 방지하기 위함
+        // 간단히 고기들의 그리드 위치를 현재 불판 스케일에 맞게 재조정합니다.
+        const panWidth = grillPanWidth();
+        const panHeight = grillPanHeight();
+        const cellWidth = panWidth / cols;
+        const cellHeight = panHeight / rows;
+
+        let index = 0;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const meat = meatStates[index++];
+                if (meat) {
+                    const randomXOffset = (Math.random() * (cellWidth - 85)) + 5;
+                    const randomYOffset = (Math.random() * (cellHeight - 55)) + 5;
+                    meat.element.style.left = `${(c * cellWidth) + randomXOffset}px`;
+                    meat.element.style.top = `${(r * cellHeight) + randomYOffset}px`;
+                }
+            }
+        }
+    });
+
+    // 시작 지점 초기화
+    window.onload = function() {
+        createMeats();
+        startSmokeGenerator();
+    };
+</script>
+
+</body>
+</html>
